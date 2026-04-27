@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "simplejetpacks",
+  "version": "${version}",
+  "name": "Simple Jetpacks",
+  "description": "A survival-friendly jetpack for Fabric. Hold Jump to fly, release to hover. Wear in the chestplate slot.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.simplejetpacks.SimpleJetpacks"
+    ],
+    "client": [
+      "com.example.simplejetpacks.SimpleJetpacksClient"
+    ]
+  },
+  "mixins": [
+    "simplejetpacks.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~1.21.5",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

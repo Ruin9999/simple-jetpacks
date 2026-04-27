@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.example.simplejetpacks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityAccessor"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IBI",
+    "IGI",
+    "IBI"
+  ],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "B": {"item": "minecraft:blaze_rod"},
+    "G": {"item": "minecraft:gold_ingot"}
+  },
+  "result": {
+    "id": "simplejetpacks:jetpack",
+    "count": 1
+  }
+}
