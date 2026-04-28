@@ -17,6 +17,13 @@ import net.minecraft.util.math.Vec3d;
 public class SimpleJetpacks implements ModInitializer {
     public static final String MOD_ID = "simplejetpacks";
 
+    // Thrust physics
+    private static final double THRUST_ACCEL      = 0.10; // upward acceleration per tick while holding jump
+    private static final double THRUST_MAX_SPEED   = 0.60; // terminal upward velocity
+    private static final double HOVER_ACCEL        = 0.06; // upward nudge per tick to slow descent
+    private static final double HOVER_MAX_FALL     = -0.15; // slowest the hover mode lets you fall
+    private static final double HOVER_THRESHOLD    = -0.10; // start counteracting gravity below this Y velocity
+
     @Override
     public void onInitialize() {
         ModItems.initialize();
@@ -41,7 +48,7 @@ public class SimpleJetpacks implements ModInitializer {
         if (jumping) {
             // Active thrust: push upward, capped at a comfortable ceiling speed
             Vec3d vel = player.getVelocity();
-            player.setVelocity(vel.x, Math.min(vel.y + 0.10, 0.6), vel.z);
+            player.setVelocity(vel.x, Math.min(vel.y + THRUST_ACCEL, THRUST_MAX_SPEED), vel.z);
             player.velocityModified = true;
             player.fallDistance = 0;
 
@@ -61,8 +68,8 @@ public class SimpleJetpacks implements ModInitializer {
         } else if (inAir) {
             // Hover / slow descent: counteract gravity so the player drifts down gently
             Vec3d vel = player.getVelocity();
-            if (vel.y < -0.10) {
-                player.setVelocity(vel.x, Math.max(vel.y + 0.06, -0.15), vel.z);
+            if (vel.y < HOVER_THRESHOLD) {
+                player.setVelocity(vel.x, Math.max(vel.y + HOVER_ACCEL, HOVER_MAX_FALL), vel.z);
                 player.velocityModified = true;
             }
             player.fallDistance = 0;
