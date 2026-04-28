@@ -1,3 +1,20 @@
 {
-  "item.simplejetpacks.jetpack": "Jetpack"
+  "item.simplejetpacks.jetpack": "Jetpack",
+
+  "text.autoconfig.simplejetpacks.title": "Simple Jetpacks Configuration",
+
+  "text.autoconfig.simplejetpacks.option.thrustAccel": "Thrust Acceleration",
+  "text.autoconfig.simplejetpacks.option.thrustAccel.@Tooltip": "Upward velocity added per tick while holding Jump (default: 0.10)",
+
+  "text.autoconfig.simplejetpacks.option.thrustMaxSpeed": "Max Thrust Speed",
+  "text.autoconfig.simplejetpacks.option.thrustMaxSpeed.@Tooltip": "Terminal upward velocity cap when thrusting (default: 0.60)",
+
+  "text.autoconfig.simplejetpacks.option.hoverAccel": "Hover Counterforce",
+  "text.autoconfig.simplejetpacks.option.hoverAccel.@Tooltip": "Upward nudge per tick that slows descent during hover (default: 0.06)",
+
+  "text.autoconfig.simplejetpacks.option.hoverMaxFall": "Max Hover Fall Speed",
+  "text.autoconfig.simplejetpacks.option.hoverMaxFall.@Tooltip": "Fastest downward speed allowed while hovering — negative value (default: -0.15)",
+
+  "text.autoconfig.simplejetpacks.option.hoverThreshold": "Hover Trigger Threshold",
+  "text.autoconfig.simplejetpacks.option.hoverThreshold.@Tooltip": "Hover counterforce activates when Y-velocity drops below this — negative value (default: -0.10)"
 }

@@ -1,8 +1,12 @@
 package com.example.simplejetpacks;
 
+import com.example.simplejetpacks.config.JetpackConfig;
 import com.example.simplejetpacks.init.ModItems;
 import com.example.simplejetpacks.item.JetpackItem;
 import com.example.simplejetpacks.mixin.LivingEntityAccessor;
+import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.ConfigHolder;
+import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
@@ -17,15 +21,16 @@ import net.minecraft.util.math.Vec3d;
 public class SimpleJetpacks implements ModInitializer {
     public static final String MOD_ID = "simplejetpacks";
 
-    // Thrust physics
-    private static final double THRUST_ACCEL      = 0.10; // upward acceleration per tick while holding jump
-    private static final double THRUST_MAX_SPEED   = 0.60; // terminal upward velocity
-    private static final double HOVER_ACCEL        = 0.06; // upward nudge per tick to slow descent
-    private static final double HOVER_MAX_FALL     = -0.15; // slowest the hover mode lets you fall
-    private static final double HOVER_THRESHOLD    = -0.10; // start counteracting gravity below this Y velocity
+    private static ConfigHolder<JetpackConfig> configHolder;
+
+    /** Returns the live config, picking up any in-game reloads automatically. */
+    public static JetpackConfig getConfig() {
+        return configHolder.getConfig();
+    }
 
     @Override
     public void onInitialize() {
+        configHolder = AutoConfig.register(JetpackConfig.class, GsonConfigSerializer::new);
         ModItems.initialize();
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
@@ -42,13 +47,14 @@ public class SimpleJetpacks implements ModInitializer {
         // Sneak cancels all jetpack thrust so the player can descend quickly
         if (player.isSneaking()) return;
 
+        JetpackConfig cfg = getConfig();
         boolean jumping = ((LivingEntityAccessor) player).isJumping();
         boolean inAir = !player.isOnGround();
 
         if (jumping) {
             // Active thrust: push upward, capped at a comfortable ceiling speed
             Vec3d vel = player.getVelocity();
-            player.setVelocity(vel.x, Math.min(vel.y + THRUST_ACCEL, THRUST_MAX_SPEED), vel.z);
+            player.setVelocity(vel.x, Math.min(vel.y + cfg.thrustAccel, cfg.thrustMaxSpeed), vel.z);
             player.velocityModified = true;
             player.fallDistance = 0;
 
@@ -68,8 +74,8 @@ public class SimpleJetpacks implements ModInitializer {
         } else if (inAir) {
             // Hover / slow descent: counteract gravity so the player drifts down gently
             Vec3d vel = player.getVelocity();
-            if (vel.y < HOVER_THRESHOLD) {
-                player.setVelocity(vel.x, Math.max(vel.y + HOVER_ACCEL, HOVER_MAX_FALL), vel.z);
+            if (vel.y < cfg.hoverThreshold) {
+                player.setVelocity(vel.x, Math.max(vel.y + cfg.hoverAccel, cfg.hoverMaxFall), vel.z);
                 player.velocityModified = true;
             }
             player.fallDistance = 0;
