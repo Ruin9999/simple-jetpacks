@@ -1,14 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "IBI",
-    "IGI",
-    "IBI"
+    "PBP",
+    "BNB",
+    "PBP"
   ],
   "key": {
-    "I": {"item": "minecraft:iron_ingot"},
+    "P": {"item": "minecraft:phantom_membrane"},
     "B": {"item": "minecraft:blaze_rod"},
-    "G": {"item": "minecraft:gold_ingot"}
+    "N": {"item": "minecraft:netherite_ingot"}
   },
   "result": {
     "id": "simplejetpacks:jetpack",
