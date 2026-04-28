@@ -34,20 +34,26 @@ public class SimpleJetpacks implements ModInitializer {
         ModItems.initialize();
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
+            // Fetch config once per world tick, not once per player.
+            JetpackConfig cfg = getConfig();
             for (ServerPlayerEntity player : world.getPlayers()) {
-                tickJetpack(world, player);
+                tickJetpack(world, player, cfg);
             }
         });
     }
 
-    private static void tickJetpack(ServerWorld world, ServerPlayerEntity player) {
+    private static void tickJetpack(ServerWorld world, ServerPlayerEntity player, JetpackConfig cfg) {
         ItemStack chestStack = player.getEquippedStack(EquipmentSlot.CHEST);
         if (!(chestStack.getItem() instanceof JetpackItem)) return;
         if (chestStack.getDamage() >= chestStack.getMaxDamage()) return;
         // Sneak cancels all jetpack thrust so the player can descend quickly
         if (player.isSneaking()) return;
 
-        JetpackConfig cfg = getConfig();
+        // Compute position once; reused for sound and particles below.
+        double x = player.getX();
+        double y = player.getY();
+        double z = player.getZ();
+
         boolean jumping = ((LivingEntityAccessor) player).isJumping();
         boolean inAir = !player.isOnGround();
 
@@ -64,11 +70,11 @@ public class SimpleJetpacks implements ModInitializer {
             }
             // Particles every other tick for a dense flame trail
             if (player.age % 2 == 0) {
-                spawnThrustParticles(world, player);
+                spawnThrustParticles(world, x, y, z);
             }
             // Looping flight sound
             if (player.age % 15 == 0) {
-                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                world.playSound(null, x, y, z,
                         SoundEvents.ITEM_ELYTRA_FLYING, SoundCategory.PLAYERS, 0.5f, 1.2f);
             }
         } else if (inAir) {
@@ -87,15 +93,9 @@ public class SimpleJetpacks implements ModInitializer {
         }
     }
 
-    private static void spawnThrustParticles(ServerWorld world, ServerPlayerEntity player) {
-        double x = player.getX();
+    private static void spawnThrustParticles(ServerWorld world, double x, double y, double z) {
         // Emit from the lower back area of the player
-        double y = player.getY() + 0.4;
-        double z = player.getZ();
-
-        // Flame particles — spread slightly around the exhaust area
-        world.spawnParticles(ParticleTypes.FLAME, x, y, z, 3, 0.20, 0.08, 0.20, 0.04);
-        // Smoke for volume and visual weight
-        world.spawnParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 2, 0.25, 0.10, 0.25, 0.02);
+        world.spawnParticles(ParticleTypes.FLAME,       x, y + 0.4, z, 3, 0.20, 0.08, 0.20, 0.04);
+        world.spawnParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.4, z, 2, 0.25, 0.10, 0.25, 0.02);
     }
 }
